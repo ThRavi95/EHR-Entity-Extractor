@@ -22,7 +22,7 @@ class ClinicalNER:
     def __init__(self) -> None:
         self.ner_pipeline = pipeline(
             task="token-classification",
-            model="dslim/bert-base-NER",
+            model="blaze999/Medical-NER",
             aggregation_strategy="simple",
         )
 
