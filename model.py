@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TypedDict, cast
 
+import torch
 from transformers import pipeline
 
 
@@ -20,10 +21,17 @@ class PipelineEntityDict(TypedDict, total=False):
 
 class ClinicalNER:
     def __init__(self) -> None:
+        device_map = "auto" if torch.cuda.is_available() else None
+        model_kwargs: dict[str, object] = {"low_cpu_mem_usage": True}
+        if torch.cuda.is_available():
+            model_kwargs["torch_dtype"] = torch.float16
+
         self.ner_pipeline = pipeline(
             task="token-classification",
             model="blaze999/Medical-NER",
             aggregation_strategy="simple",
+            device_map=device_map,
+            model_kwargs=model_kwargs,
         )
 
     def extract(self, text: str) -> list[EntitySchemaDict]:
